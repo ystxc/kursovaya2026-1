@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Кластеризация домов Москвы по транспортной доступности</title>
+
+  <link rel="stylesheet" href="./styles.css" />
+
+  <script>
+    window.DG_KEY = "479c529b-62ad-423e-b49b-58e20aa1340a";
+    window.API_BASE = "http://localhost:8080";
+  </script>
+
+  <!-- MapGL SDK -->
+  <script src="https://mapgl.2gis.com/api/js/v1"></script>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <div class="brand">TransportClust</div>
+
+      <nav class="nav">
+        <button class="nav__btn nav__btn--active" data-page="home">Главная</button>
+        <button class="nav__btn" data-page="propose">Предложить остановку</button>
+        <button class="nav__btn" data-page="cabinet">Личный кабинет</button>
+      </nav>
+
+      <div class="topbar__right">
+        <label class="field">
+          <span>Радиус</span>
+          <select id="radius">
+            <option value="200">200 м</option>
+            <option value="500" selected>500 м</option>
+            <option value="800">800 м</option>
+            <option value="1000">1000 м</option>
+          </select>
+        </label>
+
+        <button id="reload" class="btn btn--primary">Обновить дома</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main">
+    <!-- ЛЕВАЯ ОБЛАСТЬ: страницы -->
+    <section class="card leftcard">
+
+      <!-- HOME (КАРТА) -->
+      <div class="page page--active" id="page-home">
+
+        <div class="mapwrap">
+          <div class="mapcard__map" id="map"></div>
+
+          <div class="legend">
+            <div class="legend-title">Легенда</div>
+
+            <div class="legend-row">
+              <span class="dot dot--good"></span> Кластер 0 — лучше
+            </div>
+            <div class="legend-row">
+              <span class="dot dot--mid"></span> Кластер 1 — средне
+            </div>
+            <div class="legend-row">
+              <span class="dot dot--bad"></span> Кластер 2 — хуже
+            </div>
+
+            <div class="legend-sep"></div>
+
+            <div class="legend-row">
+              <span class="shape shape--stop"></span> Наземные остановки
+            </div>
+            <div class="legend-row">
+              <span class="shape shape--metro"></span> Метро
+            </div>
+          </div>
+        </div>
+
+        <!-- Открытые данные — ТОЛЬКО на главной странице -->
+        <div class="home-datasets">
+          <div class="home-datasets__title">Открытые данные</div>
+          <div class="home-datasets__text">
+            На сайте используются открытые данные с портала открытых данных Правительства Москвы:
+            <ul class="home-datasets__list">
+              <li>
+                <a href="https://data.mos.ru/opendata/60662?isDynamic=false" target="_blank" rel="noopener">
+                  Маршруты и остановки наземного городского пассажирского транспорта (Остановки)
+                </a>
+              </li>
+              <li>
+                <a href="https://data.mos.ru/opendata/1488?isDynamic=false" target="_blank" rel="noopener">
+                  Станции Московского метрополитена
+                </a>
+              </li>
+              <li>
+                <a href="https://data.mos.ru/opendata/60562/map?version=3&release=1565&pageSize=10&pageIndex=0" target="_blank" rel="noopener">
+                  Адресный реестр объектов недвижимости города Москвы
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- CABINET -->
+      <div class="page" id="page-cabinet">
+        <div class="pagepad">
+          <h2 class="page-title">Личный кабинет</h2>
+          <div class="muted" id="cabSubtitle">Войдите, чтобы отправлять заявки и видеть историю.</div>
+
+          <div id="cabBody" style="margin-top:12px;">
+            <!-- сюда JS подставит форму входа/регистрации или данные профиля -->
+          </div>
+        </div>
+      </div>
+
+      <!-- PROPOSE -->
+      <div class="page" id="page-propose">
+        <div class="pagepad">
+          <h2 class="page-title">Предложить остановку</h2>
+
+          <!-- Сообщение для неавторизованного (показывается JS) -->
+          <div id="propGate" class="warnbox" style="display:none;">
+            Чтобы отправить заявку, нужно войти в <b>Личный кабинет</b>.
+            <div style="margin-top:10px;">
+              <button id="goCabinet" class="btn btn--primary">Перейти в личный кабинет</button>
+            </div>
+          </div>
+
+          <!-- Форма (показывается JS только авторизованным) -->
+          <div id="propFormWrap">
+            <div class="grid2">
+              <label class="formfield">
+                <div class="formfield__label">Название</div>
+                <input id="propName" class="input" placeholder="Например: Улица Тверская" />
+              </label>
+
+              <label class="formfield">
+                <div class="formfield__label">Тип</div>
+                <select id="propType" class="input">
+                  <option value="stop" selected>Наземная остановка</option>
+                  <option value="metro">Метро</option>
+                </select>
+              </label>
+
+              <label class="formfield">
+                <div class="formfield__label">Долгота (lon)</div>
+                <input id="propLon" class="input" placeholder="37.6" />
+              </label>
+
+              <label class="formfield">
+                <div class="formfield__label">Широта (lat)</div>
+                <input id="propLat" class="input" placeholder="55.75" />
+              </label>
+            </div>
+
+            <label class="formfield" style="margin-top:12px;">
+              <div class="formfield__label">Комментарий</div>
+              <textarea id="propComment" class="input" rows="4" placeholder="Почему эту остановку нужно добавить?"></textarea>
+            </label>
+
+            <div style="margin-top:14px; display:flex; gap:10px; align-items:center;">
+              <button id="propSend" class="btn btn--primary">Отправить заявку</button>
+              <div id="propStatus" class="muted"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ПРАВАЯ ОБЛАСТЬ: сайдбары -->
+    <aside class="card sidebar sidebar--active" id="sidebar-home">
+      <h3 class="sidebar__title">Выбери дом</h3>
+
+      <div class="searchbox">
+        <input id="searchBox" class="searchbox__input" placeholder="Поиск по адресу (минимум 3 символа)" autocomplete="off" />
+        <div id="searchResults" class="searchbox__results"></div>
+      </div>
+
+      <div id="info" class="info">
+        Перемести карту и нажми «Обновить дома», затем кликни по точке дома.
+      </div>
+    </aside>
+
+    <aside class="card sidebar" id="sidebar-propose">
+      <h3 class="sidebar__title">Мои заявки</h3>
+      <div class="muted" id="propListSubtitle">Показаны ваши заявки.</div>
+
+      <div style="margin-top:10px; display:flex; gap:10px;">
+        <button id="btnRefreshProps" class="btn">Обновить</button>
+      </div>
+
+      <div id="propList" style="margin-top:12px;"></div>
+    </aside>
+
+    <aside class="card sidebar" id="sidebar-cabinet">
+      <h3 class="sidebar__title">Профиль</h3>
+      <div id="profileCard" style="margin-top:10px;"></div>
+    </aside>
+  </main>
+
+
+  <script src="./app.js"></script>
+</body>
+</html>
