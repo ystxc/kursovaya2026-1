@@ -12,9 +12,7 @@ load_dotenv()
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET", "dev-secret-change-me")
 
-# -----------------------------
-# CORS (cookies/credentials)
-# -----------------------------
+
 def _is_allowed_origin(origin: str) -> bool:
     if not origin:
         return False
@@ -44,9 +42,7 @@ def add_cors_headers(resp):
     return resp
 
 
-# -----------------------------
-# DB
-# -----------------------------
+
 def db():
     return pymysql.connect(
         host=os.getenv("MYSQL_HOST", "localhost"),
@@ -60,9 +56,6 @@ def db():
     )
 
 
-# -----------------------------
-# Sessions/Auth helpers
-# -----------------------------
 SESSION_TTL_DAYS = 14
 
 def create_session(user_id: int) -> str:
@@ -119,9 +112,7 @@ def require_user():
     return u, None
 
 
-# -----------------------------
-# Debug routes
-# -----------------------------
+
 @app.get("/routes")
 def routes():
     return jsonify(sorted([str(r) for r in app.url_map.iter_rules()]))
@@ -135,9 +126,7 @@ def health():
     return jsonify({"ok": True})
 
 
-# -----------------------------
-# Auth API
-# -----------------------------
+
 @app.get("/api/me")
 def api_me():
     return jsonify({"user": current_user()})
@@ -178,7 +167,7 @@ def api_register():
         httponly=True,
         samesite="Lax",
         secure=False,
-        path="/",  # ВАЖНО
+        path="/", 
     )
     return resp
 
@@ -213,7 +202,7 @@ def api_login():
         httponly=True,
         samesite="Lax",
         secure=False,
-        path="/",  # ВАЖНО
+        path="/", 
     )
     return resp
 
@@ -228,9 +217,6 @@ def api_logout():
     return resp
 
 
-# -----------------------------
-# Profile
-# -----------------------------
 @app.post("/api/profile")
 def api_profile():
     u, err = require_user()
@@ -254,9 +240,7 @@ def api_profile():
         con.close()
 
 
-# -----------------------------
-# Houses
-# -----------------------------
+
 @app.get("/api/houses")
 def api_houses():
     bbox = request.args.get("bbox")
@@ -400,9 +384,7 @@ def api_search():
         con.close()
 
 
-# -----------------------------
-# Proposals
-# -----------------------------
+
 @app.get("/api/proposals")
 def api_proposals_list():
     u, err = require_user()
@@ -483,5 +465,4 @@ def api_proposals_delete(pid: int):
 
 
 if __name__ == "__main__":
-    # ВАЖНО: для фронта лучше использовать API_BASE = "http://localhost:8080"
     app.run(host="0.0.0.0", port=8080, debug=True)

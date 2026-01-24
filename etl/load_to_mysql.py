@@ -19,7 +19,7 @@ engine = create_engine(
 RAW_DIR = os.path.join("..", "data", "raw")
 
 
-# ---------- utils ----------
+
 
 def extract_point(feature):
     """Extract first (lon, lat) from GeoJSON coordinates (any nesting)."""
@@ -80,7 +80,7 @@ def find_file(prefix):
     return None
 
 
-# ---------- houses ----------
+
 
 def load_houses(path):
     """Load ALL houses (by UNOM). Coordinates may be NULL."""
@@ -132,7 +132,7 @@ def load_houses(path):
             conn.execute(sql, rows[i:i+5000])
 
 
-# ---------- metro ----------
+
 
 def load_metro_no_geom(path):
     """Load metro stations without geometry (lon/lat = NULL)."""
@@ -178,7 +178,6 @@ def load_metro_no_geom(path):
             conn.execute(sql, rows[i:i+5000])
 
 
-# ---------- bus stops (FIXED) ----------
 
 def load_bus_stops(path):
     """
@@ -197,12 +196,11 @@ def load_bus_stops(path):
 
         props, attrs = get_attrs(ft)
 
-        # ВАЖНО: используем ТОЛЬКО global_id
         obj_id = attrs.get("global_id")
         if obj_id is None:
             continue
 
-        # Название остановки
+
         name = pick_value(
             props,
             attrs,
@@ -234,7 +232,7 @@ def load_bus_stops(path):
             conn.execute(sql, rows[i:i+5000])
 
 
-# ---------- main ----------
+
 
 def main():
     houses_path = find_file("houses_")

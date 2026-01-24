@@ -1,5 +1,3 @@
-// app.js — финальная исправленная версия (логин работает + дома не ломаются)
-
 let autoReloadPaused = false;
 
 if (typeof mapgl === "undefined") {
@@ -24,9 +22,8 @@ const radiusSelect = document.getElementById("radius");
 const reloadBtn = document.getElementById("reload");
 const info = document.getElementById("info");
 
-// ======================
-// Search
-// ======================
+
+
 const searchBox = document.getElementById("searchBox");
 const searchResults = document.getElementById("searchResults");
 
@@ -108,9 +105,7 @@ if (searchBox && searchResults) {
   });
 }
 
-// ======================
-// State
-// ======================
+
 let houseMarkers = [];
 let poiMarkers = [];
 let houseHighlight = null;
@@ -118,9 +113,7 @@ let suppressNextMapClick = false;
 
 let selected = { circle: null, unom: null, coords: null, cluster_id: null };
 
-// ======================
-// Utils
-// ======================
+
 function clearHouses() {
   for (const m of houseMarkers) m.destroy();
   houseMarkers = [];
@@ -157,7 +150,6 @@ function resetSelection() {
 function bboxFromMap() {
   const b = map.getBounds();
 
-  // [[west,south],[east,north]]
   if (Array.isArray(b) && Array.isArray(b[0]) && Array.isArray(b[1])) {
     const west = b[0][0],
       south = b[0][1],
@@ -166,7 +158,7 @@ function bboxFromMap() {
     return `${west},${south},${east},${north}`;
   }
 
-  // object style
+
   const sw = b?.southWest || b?.sw || b?._sw;
   const ne = b?.northEast || b?.ne || b?._ne;
 
@@ -178,7 +170,7 @@ function bboxFromMap() {
     return `${west},${south},${east},${north}`;
   }
 
-  // fallback
+
   const c = map.getCenter();
   const lon = c[0],
     lat = c[1];
@@ -269,9 +261,7 @@ function fmt(x) {
   return x;
 }
 
-// ======================
-// Zoom logic
-// ======================
+
 function limitByZoom(z) {
   if (z < 10.5) return 300;
   if (z < 11.5) return 800;
@@ -323,9 +313,7 @@ function renderHouses(houses) {
   }
 }
 
-// ======================
-// Pages + sidebars
-// ======================
+
 function setSidebar(page) {
   const sHome = document.getElementById("sidebar-home");
   const sProp = document.getElementById("sidebar-propose");
@@ -364,9 +352,7 @@ document.querySelectorAll(".nav__btn").forEach((btn) => {
   btn.addEventListener("click", () => showPage(btn.dataset.page));
 });
 
-// ======================
-// API helpers
-// ======================
+
 function withTimeout(ms = 10000) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), ms);
@@ -418,9 +404,7 @@ async function apiPost(path, body) {
   }
 }
 
-// ======================
-// Houses API calls
-// ======================
+
 async function loadHouses({ keepSelection = true } = {}) {
   if (info) info.innerHTML = `Загружаю дома…`;
 
@@ -577,16 +561,14 @@ async function selectHouse(unom, coords) {
   }
 }
 
-// ======================
-// Map events
-// ======================
+
 reloadBtn?.addEventListener("click", () => loadHouses({ keepSelection: true }));
 
 radiusSelect?.addEventListener("change", () => {
   if (selected.unom && selected.coords) selectHouse(selected.unom, selected.coords);
 });
 
-// moveend: грузим, но НЕ когда выбран дом
+
 let moveTimer = null;
 map.on("moveend", () => {
   if (autoReloadPaused) return;
@@ -594,21 +576,19 @@ map.on("moveend", () => {
   moveTimer = setTimeout(() => loadHouses({ keepSelection: true }), 250);
 });
 
-// zoomend: перерисуем из кеша
+
 map.on("zoomend", () => {
   if (!window.__lastHouses) return;
   renderHouses(window.__lastHouses);
 });
 
-// клик по пустой карте = сброс выбора
+
 map.on("click", () => {
   if (suppressNextMapClick) return;
   if (selected.unom) resetSelection();
 });
 
-// ======================
-// Auth + cabinet + propose
-// ======================
+
 async function refreshCabinet() {
   const cabBody = document.getElementById("cabBody");
   const cabSubtitle = document.getElementById("cabSubtitle");
@@ -651,10 +631,8 @@ async function refreshCabinet() {
         return;
       }
 
-      // остаёмся на странице "cabinet"
       status.textContent = "Готово ✅";
 
-      // ВАЖНО: даём браузеру шанс записать cookie, потом проверяем /api/me
       await new Promise((resolve) => setTimeout(resolve, 80));
 
       await refreshCabinet();
@@ -835,9 +813,7 @@ async function refreshMyProposals() {
 
 document.getElementById("btnRefreshProps")?.addEventListener("click", refreshMyProposals);
 
-// ======================
-// Profile
-// ======================
+
 function firstLetter(s) {
   const t = (s || "?").trim();
   return (t[0] || "?").toUpperCase();
@@ -855,7 +831,7 @@ async function refreshProfile() {
     return;
   }
 
-  // имя профиля: nickname или часть email до @
+
   const baseName = user.nickname || user.email.split("@")[0];
   const letter = baseName[0]?.toUpperCase() || "?";
 
@@ -893,9 +869,6 @@ async function refreshProfile() {
 }
 
 
-// ======================
-// Init
-// ======================
 showPage("home");
 refreshProposeGate();
 refreshCabinet();

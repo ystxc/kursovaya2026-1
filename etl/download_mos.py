@@ -19,11 +19,9 @@ DATASETS = [
     ("houses", 60562),
 ]
 
-TOP = 1000  # API limitation: $top <= 1000
+TOP = 1000  
 
-# Different "empty batch" tolerance:
-# - metro / stops: empty means end, so confirm fast
-# - houses: empty can be temporary, so confirm longer
+
 EMPTY_LIMIT = {
     "metro": 2,
     "bus_stops": 2,
@@ -91,7 +89,7 @@ def fetch_all(name, dataset_id):
             continue
 
         if r.status_code != 200:
-            # If we ever somehow hit $top-limit error, we still won't loop forever
+ 
             txt = r.text[:200]
             print(f"[{name}] HTTP {r.status_code} at skip={skip}: {txt}  sleep 10s...")
             time.sleep(10)
@@ -100,20 +98,20 @@ def fetch_all(name, dataset_id):
         data = r.json()
         batch = data.get("features", [])
 
-        # Sometimes API returns empty temporarily; treat differently per dataset
+
         if not batch:
             empty_streak += 1
             print(f"[{name}] EMPTY batch at skip={skip}. empty_streak={empty_streak}/{empty_limit}")
 
             if empty_streak < empty_limit:
-                # shorter waits for small datasets, longer for houses automatically via higher limit
+
                 time.sleep(min(15, 2 * empty_streak))
                 continue
             else:
                 print(f"[{name}] confirmed end after {empty_limit} empty batches. done.")
                 break
 
-        # got data -> reset empty streak
+
         empty_streak = 0
 
         features.extend(batch)
@@ -122,7 +120,7 @@ def fetch_all(name, dataset_id):
         save_features(path, features)
         print(f"[{name}] total={len(features)} (+{len(batch)})")
 
-        # small pause to be polite
+
         time.sleep(0.05)
 
 def main():

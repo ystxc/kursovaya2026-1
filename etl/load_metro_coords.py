@@ -41,7 +41,7 @@ def main():
 
         lon, lat = coords[0], coords[1]
 
-        # Overpass/OSM: name often stored in properties["tags"]["name"] or properties["name"]
+
         tags = props.get("tags") or {}
         name = tags.get("name") or props.get("name")
 

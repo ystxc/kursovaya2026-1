@@ -1,10 +1,3 @@
-/* styles.css — исправленная версия под новый index.html + app.js
-   Главные изменения:
-   - сайдбары: теперь переключаются классом .sidebar--active (JS), поэтому
-     .sidebar {display:none} и .sidebar--active {display:block} оставляем.
-   - добавлен .topbar__right (в твоём HTML он есть, а стиля не было)
-   - мелкие улучшения для home-datasets, чтобы окно с источниками данных выглядело аккуратно
-*/
 
 :root{
   --bg:#43506C;
@@ -17,7 +10,6 @@
   --radius: 16px;
 }
 
-/* ===== Base ===== */
 *{ box-sizing:border-box; }
 html,body{ height:100%; }
 
@@ -28,7 +20,7 @@ body{
   color: var(--text);
 }
 
-/* ===== Layout ===== */
+
 .container{
   width:min(1200px, calc(100% - 32px));
   margin:0 auto;
@@ -41,7 +33,7 @@ body{
   padding:16px 0 24px;
 }
 
-/* ===== Topbar ===== */
+
 .topbar{
   position: sticky;
   top:0;
@@ -93,7 +85,7 @@ body{
   justify-content:flex-end;
 }
 
-/* ===== Controls ===== */
+
 .field{
   display:flex;
   align-items:center;
@@ -128,7 +120,7 @@ body{
   box-shadow: 0 10px 20px rgba(239,75,76,.25);
 }
 
-/* ===== Cards ===== */
+
 .card{
   background: var(--card);
   border-radius: var(--radius);
@@ -136,13 +128,13 @@ body{
   overflow:hidden;
 }
 
-/* ===== Left content area with pages ===== */
+
 .leftcard{
   position: relative;
   min-height: 620px;
 }
 
-/* pages: only one visible */
+
 .page{
   display:none;
   position: relative;
@@ -151,12 +143,12 @@ body{
   display:block;
 }
 
-/* ===== Map ===== */
+/* карта */
 .mapcard{
   position: relative;
-  border-radius: 14px;     /* скругление карты */
-  overflow: hidden;        /* КЛЮЧЕВОЕ */
-  background: transparent; /* чтобы не было лишнего цвета */
+  border-radius: 14px;     
+  overflow: hidden;        
+  background: transparent; 
 }
 
 .mapcard__map{
@@ -170,7 +162,7 @@ body{
 
 
 
-/* ===== Legend (fixed on map) ===== */
+/* легенда */
 .legend{
   position:absolute;
   right:14px;
@@ -201,7 +193,7 @@ body{
   margin:10px 0;
 }
 
-/* cluster dots */
+
 .dot{
   width:10px;
   height:10px;
@@ -213,7 +205,7 @@ body{
 .dot--mid{ background:#f1c40f; }
 .dot--bad{ background:#e74c3c; }
 
-/* POI squares */
+
 .shape{
   width:10px; height:10px;
   border-radius:3px;
@@ -224,7 +216,7 @@ body{
 .shape--stop{ background:#EF4B4C; }
 .shape--metro{ background:#3D619B; }
 
-/* ===== Sidebar ===== */
+
 .sidebar{
   padding:14px 14px 16px;
 }
@@ -247,7 +239,7 @@ body{
   font-size:12px;
 }
 
-/* ===== Search ===== */
+/* поиск */
 .searchbox{
   position:relative;
   margin:10px 0 12px;
@@ -289,7 +281,7 @@ body{
   margin-top:4px;
 }
 
-/* ===== Forms (cabinet/propose pages) ===== */
+
 .pagepad{ padding: 14px; }
 .page-title{ margin: 6px 0 6px; }
 .muted{ color: var(--muted); font-size: 14px; }
@@ -343,7 +335,7 @@ textarea.input{ resize: vertical; }
 
 .profile-row{ margin-top: 10px; }
 
-/* ===== Home datasets (окошко с источниками данных) ===== */
+/* окошко с источниками данных */
 .home-datasets{
   margin-top: 12px;
   padding: 14px 16px;
@@ -391,18 +383,18 @@ textarea.input{ resize: vertical; }
 
 
 
-/* ===== Responsive ===== */
+
 @media (max-width: 980px){
   .main{
     grid-template-columns: 1fr;
   }
   .sidebar{
-    display:block; /* на мобильных показываем сайдбар под картой */
+    display:block; 
   }
 }
 
 
-/* ===== Profile page ===== */
+/* профиль */
 
 .profile{
   display: flex;
@@ -467,7 +459,7 @@ textarea.input{ resize: vertical; }
   margin-top: 12px;
 }
 
-/* ===== Cabinet left card ===== */
+/* кабинет левая */
 
 .cabinet-card{
   display: flex;

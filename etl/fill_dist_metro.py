@@ -19,13 +19,13 @@ def db():
         autocommit=True
     )
 
-EARTH_R = 6371000.0  # meters
+EARTH_R = 6371000.0  
 
 def main():
     con = db()
     try:
         with con.cursor() as cur:
-            # 1) метро
+
             cur.execute("""
                 SELECT lon, lat
                 FROM metro_stations
@@ -40,7 +40,7 @@ def main():
             metro_rad = np.radians(np.array([[m["lat"], m["lon"]] for m in metro], dtype=float))
             tree = BallTree(metro_rad, metric="haversine")
 
-            # 2) дома (берём только те, что есть в house_features)
+
             cur.execute("""
                 SELECT f.unom, h.lon, h.lat
                 FROM house_features f

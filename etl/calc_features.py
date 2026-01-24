@@ -20,7 +20,7 @@ engine = create_engine(
     pool_pre_ping=True,
 )
 
-EARTH_R = 6371000.0  # meters
+EARTH_R = 6371000.0 
 RADII = [200, 500, 800, 1000]
 
 def fetch_points(sql: str):
@@ -29,7 +29,7 @@ def fetch_points(sql: str):
     return rows
 
 def to_radians_latlon(rows, lat_key="lat", lon_key="lon"):
-    # BallTree expects [lat, lon] in radians
+
     arr = np.array([[float(r[lat_key]), float(r[lon_key])] for r in rows], dtype=np.float64)
     return np.deg2rad(arr)
 
@@ -61,7 +61,6 @@ def main():
     if len(houses) == 0 or len(stops) == 0:
         raise RuntimeError("Нет домов/остановок с координатами — проверь БД.")
 
-    # Build trees
     stops_rad = to_radians_latlon(stops)
     tree_stops = BallTree(stops_rad, metric="haversine")
 
@@ -70,22 +69,18 @@ def main():
         metro_rad = to_radians_latlon(metro)
         tree_metro = BallTree(metro_rad, metric="haversine")
 
-    # Houses array
     houses_rad = to_radians_latlon(houses)
 
-    # 1) nearest stop distance
     print("Computing nearest stop distances...")
     dist_stop, _ = tree_stops.query(houses_rad, k=1)
     dist_stop_m = dist_stop[:, 0] * EARTH_R
 
-    # 2) stop densities in radii
     print("Computing stop counts in radii...")
     counts = {}
     for r in RADII:
         ind = tree_stops.query_radius(houses_rad, r=r / EARTH_R)
         counts[r] = np.array([len(x) for x in ind], dtype=np.int32)
 
-    # 3) nearest metro distance
     if tree_metro is not None:
         print("Computing nearest metro distances...")
         dist_m, _ = tree_metro.query(houses_rad, k=1)
@@ -94,8 +89,7 @@ def main():
         print("Metro has 0 points with coords -> dist_metro_m will be NULL")
         dist_metro_m = np.array([np.nan] * len(houses), dtype=np.float64)
 
-    # Build feature matrix (for clustering)
-    # If metro is missing, we cluster only by stops metrics.
+
     X_list = [
         dist_stop_m,
         counts[500],
@@ -107,7 +101,7 @@ def main():
 
     X = np.vstack(X_list).T.astype(np.float64)
 
-    # Scale + KMeans
+
     print("Clustering (KMeans, k=3)...")
     scaler = StandardScaler()
     Xs = scaler.fit_transform(X)
@@ -115,16 +109,15 @@ def main():
     km = KMeans(n_clusters=3, n_init=10, random_state=42)
     cluster = km.fit_predict(Xs).astype(np.int32)
 
-    # IMPORTANT: make cluster ordering meaningful: 0=best, 2=worst (by dist_stop_m)
-    # We reorder clusters by avg dist_stop
+
     means = []
     for c in range(3):
         means.append((c, float(dist_stop_m[cluster == c].mean())))
-    means.sort(key=lambda t: t[1])  # smaller dist => better
+    means.sort(key=lambda t: t[1])  
     remap = {old: new for new, (old, _) in enumerate(means)}
     cluster_ordered = np.array([remap[int(c)] for c in cluster], dtype=np.int32)
 
-    # Prepare rows for DB
+
     print("Writing house_features...")
     rows_out = []
     for i, h in enumerate(houses):

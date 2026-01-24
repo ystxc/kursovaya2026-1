@@ -12,7 +12,6 @@
     window.API_BASE = "http://localhost:8080";
   </script>
 
-  <!-- MapGL SDK -->
   <script src="https://mapgl.2gis.com/api/js/v1"></script>
 </head>
 
@@ -47,7 +46,7 @@
     <!-- ЛЕВАЯ ОБЛАСТЬ: страницы -->
     <section class="card leftcard">
 
-      <!-- HOME (КАРТА) -->
+      <!-- КАРТА -->
       <div class="page page--active" id="page-home">
 
         <div class="mapwrap">
@@ -77,7 +76,7 @@
           </div>
         </div>
 
-        <!-- Открытые данные — ТОЛЬКО на главной странице -->
+        <!-- Открытые данные -->
         <div class="home-datasets">
           <div class="home-datasets__title">Открытые данные</div>
           <div class="home-datasets__text">
@@ -111,7 +110,7 @@
           <div class="muted" id="cabSubtitle">Войдите, чтобы отправлять заявки и видеть историю.</div>
 
           <div id="cabBody" style="margin-top:12px;">
-            <!-- сюда JS подставит форму входа/регистрации или данные профиля -->
+
           </div>
         </div>
       </div>
@@ -121,7 +120,7 @@
         <div class="pagepad">
           <h2 class="page-title">Предложить остановку</h2>
 
-          <!-- Сообщение для неавторизованного (показывается JS) -->
+          <!-- Сообщение для неавторизованного -->
           <div id="propGate" class="warnbox" style="display:none;">
             Чтобы отправить заявку, нужно войти в <b>Личный кабинет</b>.
             <div style="margin-top:10px;">
@@ -129,7 +128,7 @@
             </div>
           </div>
 
-          <!-- Форма (показывается JS только авторизованным) -->
+          <!-- Форма (авторизованным) -->
           <div id="propFormWrap">
             <div class="grid2">
               <label class="formfield">
@@ -171,7 +170,7 @@
 
     </section>
 
-    <!-- ПРАВАЯ ОБЛАСТЬ: сайдбары -->
+    <!-- ПРАВО: сайдбары -->
     <aside class="card sidebar sidebar--active" id="sidebar-home">
       <h3 class="sidebar__title">Выбери дом</h3>
 
